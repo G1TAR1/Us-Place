@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kwako — A Place for Us</title>
+<style>
+:root{
+  --bg:#fff4f4;--bg2:#f3e4f7;--ink:#3a2434;--muted:#7d6a78;--rose:#cf5372;--gold:#e8a25f;--card:rgba(255,255,255,.66);--line:rgba(58,36,52,.14);--on:#fff;
+  --serif:Georgia,'Times New Roman',serif;--sans:system-ui,-apple-system,'Segoe UI',sans-serif;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#150c24;--bg2:#2a1240;--ink:#f8e9f0;--muted:#bba7c4;--rose:#ff8fa8;--gold:#ffc58a;--card:rgba(255,255,255,.07);--line:rgba(248,233,240,.16);--on:#2a1220;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#150c24;--bg2:#2a1240;--ink:#f8e9f0;--muted:#bba7c4;--rose:#ff8fa8;--gold:#ffc58a;--card:rgba(255,255,255,.07);--line:rgba(248,233,240,.16);--on:#2a1220;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--serif);overflow-x:hidden}
+.aurora{position:fixed;inset:-20%;z-index:0;pointer-events:none;filter:blur(60px);opacity:.75;
+  background:radial-gradient(40% 35% at 20% 25%,var(--rose),transparent 70%),radial-gradient(35% 35% at 80% 20%,#8a6bff,transparent 70%),radial-gradient(40% 40% at 60% 85%,var(--gold),transparent 70%);
+  animation:drift 22s ease-in-out infinite alternate}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .aurora{opacity:.35}}
+@keyframes drift{to{transform:translate(4%,3%) rotate(8deg) scale(1.08)}}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+main{position:relative;z-index:2;max-width:880px;margin:auto;padding:22px 20px 100px}
+.top{display:flex;justify-content:space-between;align-items:center;font:600 13px var(--sans);letter-spacing:.08em;color:var(--muted)}
+.top button{font:inherit}
+.hero{text-align:center;padding:12vh 0 40px}
+h1{font-weight:400;font-size:clamp(46px,11vw,104px);line-height:1;letter-spacing:-.04em;margin:0 0 18px;
+  background:linear-gradient(100deg,var(--ink) 20%,var(--rose) 55%,var(--gold));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s linear infinite}
+@keyframes shine{to{background-position:200% center}}
+.sub{max-width:520px;margin:0 auto;color:var(--muted);font:17px/1.7 var(--sans)}
+.actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+.btn{font:15px var(--sans);cursor:pointer;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:13px 22px;backdrop-filter:blur(8px);transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.btn.primary{background:var(--rose);color:var(--on);border-color:transparent;box-shadow:0 8px 28px color-mix(in srgb,var(--rose) 45%,transparent)}
+:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
+.glass{background:var(--card);border:1px solid var(--line);border-radius:28px;backdrop-filter:blur(14px);padding:28px}
+.note{display:none;max-width:660px;margin:30px auto 0;text-align:left}
+.note.show{display:block;animation:rise .5s ease}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.note p{font-size:clamp(19px,3.4vw,24px);line-height:1.7;margin:0;min-height:5em}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.row .btn{padding:9px 16px;font-size:14px}
+.pair{display:grid;grid-template-columns:1fr 1.4fr;gap:16px;margin-top:20px}
+.days{text-align:center;display:flex;flex-direction:column;justify-content:center}
+.days b{font-weight:400;font-size:clamp(54px,12vw,88px);line-height:1;color:var(--rose)}
+.days span{color:var(--muted);font:15px/1.5 var(--sans)}
+.jar h2{font-weight:400;font-size:26px;margin:0 0 6px}
+.jar .reason{min-height:4.2em;font-size:21px;line-height:1.5;margin:14px 0 0;transition:opacity .35s}
+.bin{margin-top:20px;text-align:center;color:var(--muted);font:14px/1.7 var(--sans)}
+.bin code{display:block;margin:8px 0;color:var(--rose);font:12px/1.9 ui-monospace,monospace;letter-spacing:.08em;word-spacing:.5em;overflow-wrap:anywhere}
+.extras{margin-top:24px;display:grid;gap:18px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.section-head h2{font-weight:400;font-size:28px;margin:0}
+.section-head p{margin:4px 0 0;color:var(--muted);font:14px/1.5 var(--sans)}
+.items{display:grid;gap:12px;margin-top:18px}
+.entry{border-top:1px solid var(--line);padding:14px 0 0}
+.entry:first-child{border-top:0;padding-top:0}
+.entry h3{font-size:20px;font-weight:400;margin:0 0 5px}
+.entry .meta{font:12px var(--sans);color:var(--muted);margin-bottom:7px}
+.entry p{font-size:16px;line-height:1.6;white-space:pre-wrap;margin:0}
+.entry img{display:block;max-width:100%;max-height:360px;object-fit:cover;border-radius:16px;margin-top:10px}
+.empty{color:var(--muted);font:14px/1.6 var(--sans);margin:12px 0 0}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.toolbar .btn{font-size:13px;padding:9px 14px}
+.privacy-note{font:13px/1.6 var(--sans);color:var(--muted);margin:12px 0 0}
+.checkbox-line{display:flex;align-items:flex-start;gap:9px;font:14px/1.5 var(--sans);color:var(--muted);margin-top:14px}
+.checkbox-line input{width:auto;margin:3px 0 0}
+.door{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:3;width:30px;height:30px;border-radius:50%;
+  border:0;background:radial-gradient(circle,var(--gold),transparent 70%);opacity:.22;cursor:pointer;transition:opacity .5s,transform .5s;animation:tw 4s ease-in-out infinite}
+.door:hover,.door:focus-visible{opacity:1;transform:scale(1.5)}
+@keyframes tw{50%{opacity:.4}}
+dialog{border:1px solid var(--line);border-radius:28px;background:var(--bg);color:var(--ink);width:min(600px,calc(100% - 24px));max-height:calc(100% - 32px);padding:28px 24px;overflow:auto}
+dialog::backdrop{background:rgba(10,4,20,.65);backdrop-filter:blur(5px)}
+dialog h2{font-weight:400;font-size:28px;margin:0 0 6px}
+dialog p.hint{color:var(--muted);font:14px/1.6 var(--sans);margin:0}
+label{display:block;margin:16px 0 6px;font:600 13px var(--sans)}
+label small{display:block;font-weight:400;color:var(--muted)}
+input,textarea{width:100%;font:15px/1.6 var(--sans);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+textarea{min-height:84px;resize:vertical}
+.pause{margin:14px 0 0;padding:12px 14px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font:14px/1.6 var(--sans)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);font:13px var(--sans);padding:10px 18px;border-radius:99px;transition:.3s;z-index:20;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.together{margin:26px auto 0;max-width:520px;color:var(--muted);font:14px/1.6 var(--sans)}
+.keepsakes{margin-top:44px}.keepsakes>h2{text-align:center;font-weight:400;font-size:clamp(30px,6vw,44px);margin:0 0 8px}.keepsakes>.intro{text-align:center;color:var(--muted);font:15px/1.7 var(--sans);max-width:600px;margin:0 auto 22px}
+.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.feature h3{font-weight:400;font-size:24px;margin:0 0 6px}.feature .hint{margin-bottom:14px}.feature form{margin-top:12px}.feature .btn{padding:9px 15px;font-size:14px}.feature input[type=date]{font:15px var(--sans)}
+.items{display:grid;gap:10px;margin-top:14px}.item{border-top:1px solid var(--line);padding-top:10px;font:14px/1.6 var(--sans);overflow-wrap:anywhere}.item strong{color:var(--rose);font-weight:600}.item p{margin:4px 0}.item img{display:block;max-width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-top:8px}.item button{margin-top:6px}
+.checkin-q{font-size:18px;line-height:1.5;margin:8px 0;color:var(--ink)}.privacy{margin:20px auto 0;max-width:660px;color:var(--muted);font:13px/1.7 var(--sans);text-align:center}.data-actions{justify-content:center}
+@media(max-width:680px){.feature-grid{grid-template-columns:1fr}}
+@media (max-width:680px){.pair{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+  <div class="top"><span>A PLACE FOR US</span><span id="hint">tap anywhere ♡</span></div>
+
+  <section class="hero">
+    <h1 id="title">For You</h1>
+    <p class="sub" id="sub">A quiet corner for the things I feel and don’t always know how to say.</p>
+    <div class="actions">
+      <button class="btn primary" id="reveal" aria-expanded="false">Open your note ✨</button>
+      <button class="btn" id="edit">Make it ours</button>
+    </div>
+    <div class="note glass" id="note">
+      <p id="noteText" aria-live="polite"></p>
+      <div class="row"><button class="btn" id="skip">Show it all</button><button class="btn" id="copyNote">Copy</button></div>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="glass days"><b id="daysN">♡</b><span id="daysT">Add the day we began, and I’ll count the days of us.</span></div>
+    <div class="glass jar">
+      <h2>Reasons I love you</h2>
+      <p class="reason" id="reason" aria-live="polite">Tap to draw one from the jar.</p>
+      <div class="row"><button class="btn primary" id="draw">Draw a reason</button><button class="btn" id="copyReason">Copy</button></div>
+    </div>
+  </section>
+
+  <section class="bin">
+    Some things are simple enough to say in any code:
+    <code id="binary" aria-hidden="true"></code>
+    “I adore you,” in binary.
+  </section>
+
+  <p class="together" id="together"></p>
+
+  <section class="keepsakes" aria-labelledby="keepsakeTitle">
+    <h2 id="keepsakeTitle">A life we’re making</h2>
+    <p class="intro">Keep the little moments, the plans, and the words you want to come back to.</p>
+    <div class="feature-grid">
+      <section class="glass feature" aria-labelledby="timelineTitle">
+        <h3 id="timelineTitle">Our timeline</h3><p class="hint">Mark milestones and ordinary days worth remembering.</p>
+        <form id="timelineForm"><label for="milestoneDate">Date</label><input id="milestoneDate" type="date" required><label for="milestoneText">Moment</label><input id="milestoneText" maxlength="180" placeholder="Our first road trip…" required><label for="milestoneBy">Added by <small>Optional; take turns adding moments.</small></label><input id="milestoneBy" maxlength="40" placeholder="Your name"><div class="row"><button class="btn primary">Add to timeline</button></div></form>
+        <div class="items" id="timelineItems" aria-live="polite"></div>
+      </section>
+      <section class="glass feature" aria-labelledby="journalTitle">
+        <h3 id="journalTitle">Memory journal</h3><p class="hint">Write a story or save a photo. Entries stay on this device.</p>
+        <form id="memoryForm"><label for="memoryText">A memory</label><textarea id="memoryText" maxlength="1000" placeholder="A moment I want us to remember…" required></textarea><label for="memoryBy">Added by <small>Optional; both of you can contribute on this device.</small></label><input id="memoryBy" maxlength="40" placeholder="Your name"><label for="memoryPhoto">Add a photo (optional)</label><input id="memoryPhoto" type="file" accept="image/*"><div class="row"><button class="btn primary">Save memory</button></div></form>
+        <div class="items" id="memoryItems" aria-live="polite"></div>
+      </section>
+      <section class="glass feature" aria-labelledby="plansTitle">
+        <h3 id="plansTitle">Things to look forward to</h3><p class="hint">Keep a shared wish list of dates, trips, and traditions.</p>
+        <form id="planForm"><label for="planDate">Date (optional)</label><input id="planDate" type="date"><label for="planText">Our idea</label><input id="planText" maxlength="180" placeholder="Watch the sunrise together…" required><label for="planBy">Added by <small>Optional.</small></label><input id="planBy" maxlength="40" placeholder="Your name"><div class="row"><button class="btn primary">Add a plan</button></div></form>
+        <div class="items" id="planItems" aria-live="polite"></div>
+      </section>
+      <section class="glass feature" aria-labelledby="checkinTitle">
+        <h3 id="checkinTitle">A little check-in</h3><p class="hint">No score, no pressure. Take turns answering, or skip whenever you like.</p>
+        <p class="checkin-q" id="checkinQuestion"></p><div class="row"><button class="btn" id="nextQuestion" type="button">Another prompt</button></div>
+        <form id="checkinForm"><label for="checkinBy">Your name (optional)</label><input id="checkinBy" maxlength="40" placeholder="Your name"><label for="checkinText">What’s on your heart?</label><textarea id="checkinText" maxlength="800" placeholder="Write only what feels good to keep here…"></textarea><div class="row"><button class="btn primary">Save privately</button></div></form>
+        <div class="items" id="checkinItems" aria-live="polite"></div>
+      </section>
+    </div>
+    <p class="privacy">Both of you can take turns adding entries on this device; each entry can include a name. Your keepsakes are stored only in this browser and are not synced between devices. Use the backup buttons to move your keepsakes or save a copy. Avoid saving anything here that you need to keep confidential from someone with access to this device.</p>
+    <div class="row data-actions"><button class="btn" id="exportData" type="button">Download a backup</button><button class="btn" id="importData" type="button">Restore a backup</button><input id="importFile" type="file" accept="application/json" hidden></div>
+  </section>
+</main>
+
+<button class="door" id="doorBtn" aria-label="Open door: a gentle way to start a hard conversation" title="Open door"></button>
+
+<dialog id="editDlg" aria-labelledby="eh">
+  <form id="form" method="dialog" onsubmit="return false">
+    <h2 id="eh">Make it ours</h2>
+    <p class="hint">Saved only in this browser, on this device.</p>
+    <label for="nm">Her name or nickname</label><input id="nm" maxlength="40">
+    <label for="since">The day we began<small>Set to 1 September 2024</small></label><input id="since" type="date" disabled>
+    <label for="nt">Your note</label><textarea id="nt" maxlength="800" style="min-height:130px"></textarea>
+    <label for="rs">Reasons I love you<small>One per line. Add as many as you like.</small></label><textarea id="rs" style="min-height:150px"></textarea>
+    <div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="cancel">Close</button><button type="button" class="btn primary" id="save">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="doorDlg" aria-labelledby="dh">
+  <h2 id="dh">Open door</h2>
+  <p class="hint">Not a wall. A door I can walk through to you, even when it’s hard. Short answers are fine. Nothing here is sent or saved.</p>
+  <div class="pause">First, one slow breath in for four, out for six. You’re not here to win. You’re here to be close.</div>
+  <label for="f1">What I’m feeling right now</label><textarea id="f1" maxlength="240" placeholder="e.g. overwhelmed, hurt, afraid of getting it wrong…"></textarea>
+  <label for="f2">What happens inside me when I go quiet<small>The part she can’t see.</small></label><textarea id="f2" maxlength="240" placeholder="e.g. I freeze because I care so much…"></textarea>
+  <label for="f3">What I most want her to know</label><textarea id="f3" maxlength="240" placeholder="e.g. I’m not leaving, and I’m not shutting you out…"></textarea>
+  <label for="f4">What I’d like to understand from her</label><textarea id="f4" maxlength="240" placeholder="A question that invites her side…"></textarea>
+  <div class="row"><button class="btn primary" id="build">Shape my words</button></div>
+  <div id="outWrap" hidden><label for="out">Edit until it sounds like you</label><textarea id="out" style="min-height:200px"></textarea>
+    <div class="row"><button class="btn primary" id="copyOut">Copy to send</button></div></div>
+  <div class="row"><button class="btn" id="closeDoor">Close the door</button></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const D={name:'',since:'',
+  note:'First, I want you to know how deeply I love you. You are beautiful, generous and tender, wonderfully feminine, brilliant, and delightfully silly. More than anything I want to share my life with you: to hear your voice, to watch and listen to you, to laugh with you and even argue with you, to show you the things I love and to discover the world beside you.',
+  reasons:['Your gentleness undoes me, and your silliness puts me back together.','You make ordinary days feel like they’re worth remembering.','The way you see things makes the world brighter once you’ve explained it.','Even our arguments feel like something I’d choose, as long as they’re with you.','Your voice is the sound I want to come home to.','I want a life of small gifts handed back and forth with you.']};
+const store={get(){try{return JSON.parse(localStorage.getItem('kwako2')||'{}')}catch(e){return{}}},set(v){try{localStorage.setItem('kwako2',JSON.stringify(v))}catch(e){}}};
+let S={...D,...store.get()};
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)};
+const copy=async t=>{try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){toast('Select the text and copy it')}};
+$('binary').textContent=[...'IADOREYOU'].map(c=>c.charCodeAt(0).toString(2).padStart(8,'0')).join(' ');
+
+function render(){
+  S.since='2024-09-01';
+  $('title').textContent=S.name?'For '+S.name:'For You';
+  $('sub').textContent=S.name?`A quiet corner for the things I feel, ${S.name}, and don’t always know how to say.`:D.note&&'A quiet corner for the things I feel and don’t always know how to say.';
+  if(S.since){const n=Math.floor((Date.now()-new Date(S.since+'T00:00:00'))/864e5);
+    if(n>=0){$('daysN').textContent=n.toLocaleString();$('daysT').textContent='days of us, and counting';return}}
+  $('daysN').textContent='♡';$('daysT').textContent='Add the day we began, and I’ll count the days of us.';
+}
+render();
+
+/* Anniversary counter: 1 September 2024 */
+S.since='2024-09-01';
+function renderTogether(){const start=new Date('2024-09-01T00:00:00');const now=new Date();const days=Math.max(0,Math.floor((new Date(now.getFullYear(),now.getMonth(),now.getDate())-start)/864e5));$('daysN').textContent=days.toLocaleString();$('daysT').textContent='days of us, since 1 September 2024';$('together').textContent=`Together since 1 September 2024 · ${days.toLocaleString()} days and counting`}
+renderTogether();setInterval(renderTogether,60000);
+
+/* Keepsakes, saved locally and exportable as JSON */
+const KKEY='kwako-keepsakes-v1';let K={timeline:[],memories:[],plans:[],checkins:[]};
+try{K={...K,...JSON.parse(localStorage.getItem(KKEY)||'{}')}}catch(e){}
+function saveK(){try{localStorage.setItem(KKEY,JSON.stringify(K));return true}catch(e){toast('Storage is full. Try removing a large photo.');return false}}
+const safe=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function drawItems(key,id,format){const el=$(id);el.replaceChildren();[...K[key]].sort((a,b)=>(b.date||b.created||'').localeCompare(a.date||a.created||'')).forEach((x,i)=>{const box=document.createElement('article');box.className='item';box.innerHTML=format(x)+`<button class="btn" type="button" aria-label="Delete entry">Remove</button>`;box.querySelector('button').onclick=()=>{K[key].splice(i,1);saveK();drawAll()};el.append(box)})}
+function drawAll(){drawItems('timeline','timelineItems',x=>`<strong>${safe(x.date)}${x.by?` · ${safe(x.by)}`:''}</strong><p>${safe(x.text)}</p>`);drawItems('memories','memoryItems',x=>`<strong>${safe(new Date(x.created).toLocaleDateString())}${x.by?` · ${safe(x.by)}`:''}</strong><p>${safe(x.text)}</p>${x.photo?`<img src="${x.photo}" alt="Photo saved with memory">`:''}`);drawItems('plans','planItems',x=>`<strong>${x.date?safe(x.date):'Someday'}${x.by?` · ${safe(x.by)}`:''}</strong><p>${safe(x.text)}</p>`);drawItems('checkins','checkinItems',x=>`<strong>${safe(new Date(x.created).toLocaleDateString())}${x.by?` · ${safe(x.by)}`:''}</strong><p>${safe(x.text)}</p>`)}
+drawAll();
+$('timelineForm').onsubmit=e=>{e.preventDefault();K.timeline.push({date:$('milestoneDate').value,text:$('milestoneText').value.trim(),by:$('milestoneBy').value.trim()});if(saveK()){e.target.reset();drawAll()}};
+$('planForm').onsubmit=e=>{e.preventDefault();K.plans.push({date:$('planDate').value,text:$('planText').value.trim(),by:$('planBy').value.trim()});if(saveK()){e.target.reset();drawAll()}};
+const prompts=['What small thing did I do recently that made you feel loved?','What would make this coming week feel a little lighter for us?','What is a memory of us that makes you smile?','What is something new you would enjoy trying together?','What do you appreciate about how we handle hard days?','What kind of time together are you craving lately?'];let qi=Math.floor(Math.random()*prompts.length);function showPrompt(){$('checkinQuestion').textContent=prompts[qi]};showPrompt();$('nextQuestion').onclick=()=>{qi=(qi+1+Math.floor(Math.random()*(prompts.length-1)))%prompts.length;showPrompt()};
+$('checkinForm').onsubmit=e=>{e.preventDefault();const text=$('checkinText').value.trim();if(!text)return;K.checkins.push({created:new Date().toISOString(),text,by:$('checkinBy').value.trim()});if(saveK()){e.target.reset();drawAll()}};
+$('memoryForm').onsubmit=async e=>{e.preventDefault();const text=$('memoryText').value.trim(),file=$('memoryPhoto').files[0];let photo='';if(file){if(file.size>2*1024*1024){toast('Choose a photo under 2 MB');return}photo=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)})}K.memories.push({created:new Date().toISOString(),text,by:$('memoryBy').value.trim(),photo});if(saveK()){e.target.reset();drawAll()}};
+$('exportData').onclick=()=>{const blob=new Blob([JSON.stringify({version:1,relationship:{name:S.name,note:S.note,reasons:S.reasons},keepsakes:K},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kwako-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('importData').onclick=()=> $('importFile').click();$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!data.keepsakes||!Array.isArray(data.keepsakes.timeline)||!Array.isArray(data.keepsakes.memories)||!Array.isArray(data.keepsakes.plans)||!Array.isArray(data.keepsakes.checkins))throw Error('Invalid backup');K=data.keepsakes;if(data.relationship){S={...S,...data.relationship,since:'2024-09-01'};store.set(S);render()}saveK();drawAll();toast('Backup restored')}catch(err){toast('That backup file could not be read')}e.target.value=''};
+
+/* typed note */
+let tm;
+function typeNote(text){clearInterval(tm);const el=$('noteText');if(reduce){el.textContent=text;return}
+  let i=0;el.textContent='';tm=setInterval(()=>{i+=2;el.textContent=text.slice(0,i);if(i>=text.length)clearInterval(tm)},24)}
+$('reveal').onclick=()=>{const n=$('note'),on=!n.classList.contains('show');n.classList.toggle('show',on);
+  $('reveal').textContent=on?'Hide your note ♡':'Open your note ✨';$('reveal').setAttribute('aria-expanded',on);if(on)typeNote(S.note||D.note)};
+$('skip').onclick=()=>{clearInterval(tm);$('noteText').textContent=S.note||D.note};
+$('copyNote').onclick=()=>copy(S.note||D.note);
+
+/* reasons jar */
+let last=-1;
+$('draw').onclick=()=>{const r=S.reasons&&S.reasons.length?S.reasons:D.reasons;let i;do{i=Math.floor(Math.random()*r.length)}while(i===last&&r.length>1);last=i;
+  const el=$('reason');el.style.opacity=0;setTimeout(()=>{el.textContent=r[i];el.style.opacity=1},reduce?0:250);burst(innerWidth/2,innerHeight/2,14)};
+$('copyReason').onclick=()=>{const t=$('reason').textContent;t.startsWith('Tap')?toast('Draw one first'):copy(t)};
+
+/* editor */
+const ed=$('editDlg');
+$('edit').onclick=()=>{$('nm').value=S.name;$('since').value=S.since;$('nt').value=S.note;$('rs').value=(S.reasons||D.reasons).join('\n');ed.showModal()};
+$('cancel').onclick=()=>ed.close();
+$('save').onclick=()=>{const r=$('rs').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  S={name:$('nm').value.trim(),since:$('since').value,note:$('nt').value.trim()||D.note,reasons:r.length?r:D.reasons};
+  store.set(S);render();ed.close();toast('Saved on this device ♥')};
+
+/* open door */
+const dd=$('doorDlg');
+$('doorBtn').onclick=()=>dd.showModal();$('closeDoor').onclick=()=>dd.close();
+$('build').onclick=()=>{const v=id=>$(id).value.trim().replace(/[.\s]+$/,'');
+  const a=v('f1')||'a lot I can’t quite name',b=v('f2'),c=v('f3')||'I love you and I’m staying',q=v('f4');
+  $('out').value=`${S.name?S.name+', my love,':'My love,'} I want to pause for a moment, because I never want you to feel shut out.\n\nRight now I’m feeling ${a}.${b?` When I go quiet, it’s because ${b}.`:''} It isn’t about you, and it isn’t a wall I’m building against you.\n\nWhat I most want you to know is that ${c}.\n\nI’d really like to understand your side too${q?': '+q:'.'}\n\nCan we talk about it together, when you’re ready?`;
+  $('outWrap').hidden=false;$('out').focus()};
+$('copyOut').onclick=()=>copy($('out').value);
+[ed,dd].forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
+
+/* living sky: stars, cursor trail, heart bursts */
+const cv=$('sky'),cx=cv.getContext('2d');let W,H,stars=[],ps=[],mx=-9,my=-9;
+function size(){const r=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0)}
+size();addEventListener('resize',size);
+for(let i=0;i<70;i++)stars.push({x:Math.random(),y:Math.random(),r:Math.random()*1.5+.4,p:Math.random()*6.28});
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function burst(x,y,n){if(reduce)return;for(let i=0;i<n;i++){const a=Math.random()*6.28,s=Math.random()*3+1;
+  ps.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1.5,l:1,h:Math.random()<.6,z:Math.random()*10+8})}if(!running)loop()}
+addEventListener('pointerdown',e=>{if(e.target.closest('button,dialog,input,textarea'))return;burst(e.clientX,e.clientY,12)});
+addEventListener('pointermove',e=>{if(reduce)return;if(Math.random()<.35){ps.push({x:e.clientX,y:e.clientY,vx:(Math.random()-.5),vy:-Math.random()-.3,l:.8,h:false,z:2});if(!running)loop()}});
+let running=false;
+function loop(t=0){running=true;cx.clearRect(0,0,W,H);const rose=css('--rose'),gold=css('--gold');
+  stars.forEach(s=>{cx.globalAlpha=.25+.5*(.5+.5*Math.sin(t/1200+s.p));cx.fillStyle=gold;cx.beginPath();cx.arc(s.x*W,s.y*H,s.r,0,6.28);cx.fill()});
+  ps=ps.filter(p=>p.l>0);
+  ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.l-=.016;cx.globalAlpha=Math.max(p.l,0);
+    if(p.h){cx.fillStyle=rose;cx.font=p.z+'px serif';cx.fillText('♥',p.x,p.y)}else{cx.fillStyle=gold;cx.beginPath();cx.arc(p.x,p.y,p.z/2+1,0,6.28);cx.fill()}});
+  cx.globalAlpha=1;
+  if(!reduce||ps.length){requestAnimationFrame(loop)}else running=false}
+reduce?loop():requestAnimationFrame(loop);
+</script>
+</body>
+</html>
