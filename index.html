@@ -83,12 +83,14 @@ textarea{min-height:84px;resize:vertical}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);font:13px var(--sans);padding:10px 18px;border-radius:99px;transition:.3s;z-index:20;pointer-events:none}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .together{margin:26px auto 0;max-width:520px;color:var(--muted);font:14px/1.6 var(--sans)}
+.romance-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}.romance-card h2{font-weight:400;font-size:26px;margin:0 0 6px}.romance-card .hint{font:14px/1.6 var(--sans);color:var(--muted);margin:0}.little-list{margin:14px 0 0;padding-left:22px;font-size:17px;line-height:1.8}.date-idea{min-height:4.8em;margin:16px 0 0;font-size:21px;line-height:1.5}
 .keepsakes{margin-top:44px}.keepsakes>h2{text-align:center;font-weight:400;font-size:clamp(30px,6vw,44px);margin:0 0 8px}.keepsakes>.intro{text-align:center;color:var(--muted);font:15px/1.7 var(--sans);max-width:600px;margin:0 auto 22px}
 .feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.feature h3{font-weight:400;font-size:24px;margin:0 0 6px}.feature .hint{margin-bottom:14px}.feature form{margin-top:12px}.feature .btn{padding:9px 15px;font-size:14px}.feature input[type=date]{font:15px var(--sans)}
 .items{display:grid;gap:10px;margin-top:14px}.item{border-top:1px solid var(--line);padding-top:10px;font:14px/1.6 var(--sans);overflow-wrap:anywhere}.item strong{color:var(--rose);font-weight:600}.item p{margin:4px 0}.item img{display:block;max-width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-top:8px}.item button{margin-top:6px}
 .checkin-q{font-size:18px;line-height:1.5;margin:8px 0;color:var(--ink)}.privacy{margin:20px auto 0;max-width:660px;color:var(--muted);font:13px/1.7 var(--sans);text-align:center}.data-actions{justify-content:center}
 @media(max-width:680px){.feature-grid{grid-template-columns:1fr}}
 @media (max-width:680px){.pair{grid-template-columns:1fr}}
+@media(max-width:680px){.romance-grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -127,6 +129,10 @@ textarea{min-height:84px;resize:vertical}
   </section>
 
   <p class="together" id="together"></p>
+  <section class="romance-grid" aria-label="Little things and date ideas">
+    <article class="glass romance-card"><h2>Little things I notice</h2><p class="hint">The small details that make you, you.</p><ul class="little-list" id="littleThings"></ul></article>
+    <article class="glass romance-card"><h2>Our next little adventure</h2><p class="hint">Pick something sweet to do together.</p><p class="date-idea" id="dateIdea" aria-live="polite">Tap below for an idea.</p><div class="row"><button class="btn primary" id="pickDateIdea" type="button">Pick a date idea</button></div></article>
+  </section>
 
   <section class="keepsakes" aria-labelledby="keepsakeTitle">
     <h2 id="keepsakeTitle">A life we’re making</h2>
@@ -169,6 +175,7 @@ textarea{min-height:84px;resize:vertical}
     <label for="since">The day we began<small>Set to 1 September 2024</small></label><input id="since" type="date" disabled>
     <label for="nt">Your note</label><textarea id="nt" maxlength="800" style="min-height:130px"></textarea>
     <label for="rs">Reasons I love you<small>One per line. Add as many as you like.</small></label><textarea id="rs" style="min-height:150px"></textarea>
+    <label for="littleEdit">Little things I notice<small>One thought per line.</small></label><textarea id="littleEdit" maxlength="1000" placeholder="The little details that make her special…"></textarea>
     <div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="cancel">Close</button><button type="button" class="btn primary" id="save">Save</button></div>
   </form>
 </dialog>
@@ -191,7 +198,7 @@ textarea{min-height:84px;resize:vertical}
 <script>
 const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const D={name:'',since:'',
+const D={name:'',since:'',littleThings:['The way your voice changes when you’re excited.','Your kindness in the little things you do.','How you make me laugh when I need it most.'],
   note:'First, I want you to know how deeply I love you. You are beautiful, generous and tender, wonderfully feminine, brilliant, and delightfully silly. More than anything I want to share my life with you: to hear your voice, to watch and listen to you, to laugh with you and even argue with you, to show you the things I love and to discover the world beside you.',
   reasons:['Your gentleness undoes me, and your silliness puts me back together.','You make ordinary days feel like they’re worth remembering.','The way you see things makes the world brighter once you’ve explained it.','Even our arguments feel like something I’d choose, as long as they’re with you.','Your voice is the sound I want to come home to.','I want a life of small gifts handed back and forth with you.']};
 const store={get(){try{return JSON.parse(localStorage.getItem('kwako2')||'{}')}catch(e){return{}}},set(v){try{localStorage.setItem('kwako2',JSON.stringify(v))}catch(e){}}};
@@ -223,12 +230,16 @@ const safe=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'
 function drawItems(key,id,format){const el=$(id);el.replaceChildren();[...K[key]].sort((a,b)=>(b.date||b.created||'').localeCompare(a.date||a.created||'')).forEach((x,i)=>{const box=document.createElement('article');box.className='item';box.innerHTML=format(x)+`<button class="btn" type="button" aria-label="Delete entry">Remove</button>`;box.querySelector('button').onclick=()=>{K[key].splice(i,1);saveK();drawAll()};el.append(box)})}
 function drawAll(){drawItems('timeline','timelineItems',x=>`<strong>${safe(x.date)}${x.by?` · ${safe(x.by)}`:''}</strong><p>${safe(x.text)}</p>`);drawItems('memories','memoryItems',x=>`<strong>${safe(new Date(x.created).toLocaleDateString())}${x.by?` · ${safe(x.by)}`:''}</strong><p>${safe(x.text)}</p>${x.photo?`<img src="${x.photo}" alt="Photo saved with memory">`:''}`);drawItems('plans','planItems',x=>`<strong>${x.date?safe(x.date):'Someday'}${x.by?` · ${safe(x.by)}`:''}</strong><p>${safe(x.text)}</p>`);drawItems('checkins','checkinItems',x=>`<strong>${safe(new Date(x.created).toLocaleDateString())}${x.by?` · ${safe(x.by)}`:''}</strong><p>${safe(x.text)}</p>`)}
 drawAll();
+function renderLittleThings(){const list=$('littleThings');list.replaceChildren();(S.littleThings&&S.littleThings.length?S.littleThings:D.littleThings).forEach(item=>{const li=document.createElement('li');li.textContent=item;list.append(li)})}
+renderLittleThings();
+const dateIdeas=['Make tea and watch the sunset together.','Take a slow walk and leave your phones behind.','Cook each other’s favourite meal.','Revisit the place where you had a favourite day.','Pick a film, make snacks, and stay in.','Go somewhere new and explore it together.'];
+$('pickDateIdea').onclick=()=>{const saved=(K.plans||[]).map(p=>p.text).filter(Boolean);const choices=[...dateIdeas,...saved];$('dateIdea').textContent=choices[Math.floor(Math.random()*choices.length)];burst(innerWidth/2,innerHeight/2,10)};
 $('timelineForm').onsubmit=e=>{e.preventDefault();K.timeline.push({date:$('milestoneDate').value,text:$('milestoneText').value.trim(),by:$('milestoneBy').value.trim()});if(saveK()){e.target.reset();drawAll()}};
 $('planForm').onsubmit=e=>{e.preventDefault();K.plans.push({date:$('planDate').value,text:$('planText').value.trim(),by:$('planBy').value.trim()});if(saveK()){e.target.reset();drawAll()}};
 const prompts=['What small thing did I do recently that made you feel loved?','What would make this coming week feel a little lighter for us?','What is a memory of us that makes you smile?','What is something new you would enjoy trying together?','What do you appreciate about how we handle hard days?','What kind of time together are you craving lately?'];let qi=Math.floor(Math.random()*prompts.length);function showPrompt(){$('checkinQuestion').textContent=prompts[qi]};showPrompt();$('nextQuestion').onclick=()=>{qi=(qi+1+Math.floor(Math.random()*(prompts.length-1)))%prompts.length;showPrompt()};
 $('checkinForm').onsubmit=e=>{e.preventDefault();const text=$('checkinText').value.trim();if(!text)return;K.checkins.push({created:new Date().toISOString(),text,by:$('checkinBy').value.trim()});if(saveK()){e.target.reset();drawAll()}};
 $('memoryForm').onsubmit=async e=>{e.preventDefault();const text=$('memoryText').value.trim(),file=$('memoryPhoto').files[0];let photo='';if(file){if(file.size>2*1024*1024){toast('Choose a photo under 2 MB');return}photo=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)})}K.memories.push({created:new Date().toISOString(),text,by:$('memoryBy').value.trim(),photo});if(saveK()){e.target.reset();drawAll()}};
-$('exportData').onclick=()=>{const blob=new Blob([JSON.stringify({version:1,relationship:{name:S.name,note:S.note,reasons:S.reasons},keepsakes:K},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kwako-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('exportData').onclick=()=>{const blob=new Blob([JSON.stringify({version:1,relationship:{name:S.name,note:S.note,reasons:S.reasons,littleThings:S.littleThings},keepsakes:K},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kwako-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 $('importData').onclick=()=> $('importFile').click();$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!data.keepsakes||!Array.isArray(data.keepsakes.timeline)||!Array.isArray(data.keepsakes.memories)||!Array.isArray(data.keepsakes.plans)||!Array.isArray(data.keepsakes.checkins))throw Error('Invalid backup');K=data.keepsakes;if(data.relationship){S={...S,...data.relationship,since:'2024-09-01'};store.set(S);render()}saveK();drawAll();toast('Backup restored')}catch(err){toast('That backup file could not be read')}e.target.value=''};
 
 /* typed note */
@@ -248,11 +259,12 @@ $('copyReason').onclick=()=>{const t=$('reason').textContent;t.startsWith('Tap')
 
 /* editor */
 const ed=$('editDlg');
-$('edit').onclick=()=>{$('nm').value=S.name;$('since').value=S.since;$('nt').value=S.note;$('rs').value=(S.reasons||D.reasons).join('\n');ed.showModal()};
+$('edit').onclick=()=>{$('nm').value=S.name;$('since').value=S.since;$('nt').value=S.note;$('rs').value=(S.reasons||D.reasons).join('\n');$('littleEdit').value=(S.littleThings||D.littleThings).join('\n');ed.showModal()};
 $('cancel').onclick=()=>ed.close();
 $('save').onclick=()=>{const r=$('rs').value.split('\n').map(x=>x.trim()).filter(Boolean);
-  S={name:$('nm').value.trim(),since:$('since').value,note:$('nt').value.trim()||D.note,reasons:r.length?r:D.reasons};
-  store.set(S);render();ed.close();toast('Saved on this device ♥')};
+  const little=$('littleEdit').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  S={...S,name:$('nm').value.trim(),since:'2024-09-01',note:$('nt').value.trim()||D.note,reasons:r.length?r:D.reasons,littleThings:little.length?little:D.littleThings};
+  store.set(S);render();renderLittleThings();ed.close();toast('Saved on this device ♥')};
 
 /* open door */
 const dd=$('doorDlg');
